@@ -401,7 +401,7 @@ do_enter_function_L1: // Arg count is in L2.
     {
         case 0xC0: // arguments should be placed on the stack.
             // argc is in L2; we'll randomly use L5 as scratch.
-            CHECK_FREE(L5 + 1);
+            CHECK_FREE(L2 + 1);
             // Initialise the local variables.
             for ( ; L4 > 0 ; --L4)
                 PUSH (0);
