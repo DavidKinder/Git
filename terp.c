@@ -1423,7 +1423,9 @@ do_tailcall:
     
     do_mzero:
         if (L1 > 0) {
-          if (L2 < gRamStart || (L2 + L1) > gEndMem)
+          // Check L2 indexes writeable memory, and L1 is not greater
+          // than memory beyond L2, works even if L1+L2 would overflow.
+          if (L2 < gRamStart || L2 > gEndMem || L1 > gEndMem - L2)
             memWriteError(L2);
           memset(gMem + L2, 0, L1);
         }
@@ -1431,9 +1433,13 @@ do_tailcall:
         
     do_mcopy:
         if (L1 > 0) {
-            if (L2 < 0 || (L2 + L1) > gEndMem)
+            // Check L2 indexes memory, and L1 is not greater than
+            // memory beyond L2, works even if L1+L2 would overflow.
+            if (L2 < 0 || L2 > gEndMem || L1 > gEndMem - L2)
                 memReadError(L2);
-            if (L3 < gRamStart || (L3 + L1) > gEndMem)
+            // Check L3 indexes writeable memory, and L1 is not greater
+            // than memory beyond L3, works even if L1+L3 would overflow.
+            if (L3 < gRamStart || L3 > gEndMem || L1 > gEndMem - L3)
                 memWriteError(L3);
             memmove(gMem + L3, gMem + L2, L1);
         }
