@@ -193,6 +193,8 @@ also to Eliuk Blau for tracking down bugs in the memory management opcodes.
                   Previous versions of Git included two non-standard opcodes:
                   @git_setcacheram and @git_prunecache. These have now been
                   removed.
+                  Multiple fixes forbugs that could crash the interpreter,
+                  from Toby Nelson.
 
 1.3.8 2023-10-12  Use either a native random number generator, or the
                   xoshiro128** algorithm, taken from Glulxe.
