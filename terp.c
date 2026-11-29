@@ -30,6 +30,7 @@ enum IOMode gIoMode = IO_NULL;
 
 #define CHECK_FREE(n) if ((top - sp) < (n)) goto stack_overflow
 #define CHECK_USED(n) if ((sp - values) < (n)) goto stack_underflow
+#define CHECK_ARGS(n) if ((n) > argsSize) growArgs (&args, &argsSize, (n))
 
 // -------------------------------------------------------------
 // Random number generator, from Glulxe
@@ -202,6 +203,16 @@ GIT_INLINE void checkDivideArgs(git_sint32 L1, git_sint32 L2)
     if (((git_uint32) L1 == 0x80000000) && (L2 == -1)) fatalError ("Divide overflow");
 }
 
+static void growArgs (git_sint32 ** args, git_sint32 * argsSize, git_sint32 argCount)
+{
+    if (argCount > 0x10000) fatalError ("Too many arguments");
+    argCount += 16; // Add a bit of headroom
+    *args = realloc (*args, argCount * sizeof (git_sint32));
+    if (*args == NULL)
+        fatalError ("Couldn't allocate memory for arguments");
+    *argsSize = argCount;
+}
+
 void startProgram (size_t cacheSize)
 {
     Block pc; // Program counter (pointer into dynamically generated code)
@@ -219,7 +230,8 @@ void startProgram (size_t cacheSize)
     git_sint32* sp;     // Next free stack slot.
     git_sint32* top;    // The top of the stack -- that is, the first unusable slot.
 
-    git_sint32 args [64]; // Array of arguments. Count is stored in L2.
+    git_sint32* args = NULL; // Array of arguments. Count is stored in L2.
+    git_sint32 argsSize = 0; // Size of array of arguments.
 
     git_uint32 ioRock = 0;
 
@@ -252,6 +264,7 @@ void startProgram (size_t cacheSize)
 
     testDouble ();
     initCompiler (cacheSize);
+    growArgs (&args, &argsSize, 48);
 
     // Initialise the random number generator.
     git_seed_random (0);
@@ -555,6 +568,7 @@ do_enter_function_L1: // Arg count is in L2.
     do_args_stack:
         // The first argument is topmost in the stack; the count is in L2.
         CHECK_USED(L2);
+        CHECK_ARGS(L2);
         // We want to store the arguments in 'args' in the same order.
         for (L3 = L2 - 1 ; L3 >= 0 ; --L3)
             args [L3] = POP;
@@ -563,24 +577,28 @@ do_enter_function_L1: // Arg count is in L2.
     // Specialised versions of above:
     do_args_stack_call_stub_discard:
         CHECK_USED(L2);
+        CHECK_ARGS(L2);
         for (L3 = L2 - 1 ; L3 >= 0 ; --L3)
             args [L3] = POP;
         goto do_call_stub_discard;
         
     do_args_stack_call_stub_addr:
         CHECK_USED(L2);
+        CHECK_ARGS(L2);
         for (L3 = L2 - 1 ; L3 >= 0 ; --L3)
             args [L3] = POP;
         goto do_call_stub_addr;
 
     do_args_stack_call_stub_local:
         CHECK_USED(L2);
+        CHECK_ARGS(L2);
         for (L3 = L2 - 1 ; L3 >= 0 ; --L3)
             args [L3] = POP;
         goto do_call_stub_local;
 
     do_args_stack_call_stub_stack:
         CHECK_USED(L2);
+        CHECK_ARGS(L2);
         for (L3 = L2 - 1 ; L3 >= 0 ; --L3)
             args [L3] = POP;
         goto do_call_stub_stack;
@@ -1157,6 +1175,7 @@ do_tailcall:
 
                     case 0xC0: case 0xC1: // Function.
                         // Retrieve arguments.
+                        CHECK_ARGS(L2);
                         for (L1 += 8, L4 = L2; L4 > 0 ; --L4, L1+=4)
                             args[L4-1] = memRead32(L1);
                         // Enter function.
@@ -1340,6 +1359,7 @@ do_tailcall:
     do_glk:
         // The first argument is topmost in the stack; count is in L2.
         CHECK_USED(L2);
+        CHECK_ARGS(L2);
         // We want to store the arguments in 'args' in the same order.
         for (L3 = 0 ; L3 < L2 ; ++L3)
             args [L3] = POP;
@@ -1757,6 +1777,7 @@ do_tailcall:
 
 finished:
 
+    free (args);
     free (base);
     shutdownCompiler();
 }
