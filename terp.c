@@ -206,7 +206,6 @@ GIT_INLINE void checkDivideArgs(git_sint32 L1, git_sint32 L2)
 static void growArgs (git_sint32 ** args, git_sint32 * argsSize, git_sint32 argCount)
 {
     if (argCount > 0x10000) fatalError ("Too many arguments");
-    argCount += 16; // Add a bit of headroom
     *args = realloc (*args, argCount * sizeof (git_sint32));
     if (*args == NULL)
         fatalError ("Couldn't allocate memory for arguments");
@@ -264,7 +263,7 @@ void startProgram (size_t cacheSize)
 
     testDouble ();
     initCompiler (cacheSize);
-    growArgs (&args, &argsSize, 48);
+    growArgs (&args, &argsSize, 64);
 
     // Initialise the random number generator.
     git_seed_random (0);
