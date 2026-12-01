@@ -149,8 +149,8 @@ git_sint32 restoreFromFile (git_sint32 * base, git_sint32 id,
 
             gotHeap = 1;
 
-            if (chunkSize & 3)
-                goto failed;
+            if (chunkSize & 7)
+                goto failed; // Must be even number of 32-bit words
 
             if (chunkSize > 0)
             {
