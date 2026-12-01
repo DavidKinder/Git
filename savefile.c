@@ -155,6 +155,9 @@ git_sint32 restoreFromFile (git_sint32 * base, git_sint32 id,
             if (chunkSize > 0)
             {
                 heap = malloc (chunkSize);
+                if (heap == NULL)
+                    fatalError ("Couldn't allocate memory for heap");
+
                 heapSize = chunkSize / 4;
                 for (i = 0 ; i < heapSize ; ++i)
                     heap[i] = readWord(file);

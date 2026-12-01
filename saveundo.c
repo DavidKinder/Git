@@ -117,6 +117,9 @@ int saveUndo (git_sint32 * base, git_sint32 * sp)
             {
                 // We need to save this page.
                 git_uint8 * page = malloc(256);
+                if (page == NULL)
+                    fatalError ("Couldn't allocate memory for undo");
+
                 memcpy (page, gMem + addr, 256);
                 undo->memoryMap[slot] = page;
                 totalSize += 256;
