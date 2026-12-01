@@ -143,7 +143,7 @@ extern glui32 git_linear_search(glui32 key, glui32 keysize,
 
 extern git_sint32 saveToFile (git_sint32* base, git_sint32 * sp, git_sint32 file);
 extern git_sint32 restoreFromFile (git_sint32* base, git_sint32 file,
-                      git_uint32 protectPos, git_uint32 protectSize);
+  git_uint32 stackSize, git_uint32 protectPos, git_uint32 protectSize);
 
 // saveundo.c
 

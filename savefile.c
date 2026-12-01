@@ -27,7 +27,7 @@ static int sort_heap_summary(const void *p1, const void *p2)
 }
 
 git_sint32 restoreFromFile (git_sint32 * base, git_sint32 id,
-    git_uint32 protectPos, git_uint32 protectSize)
+    git_uint32 stackSize, git_uint32 protectPos, git_uint32 protectSize)
 {
     git_uint32 protectEnd = protectPos + protectSize;
     git_uint32 i;
@@ -88,7 +88,7 @@ git_sint32 restoreFromFile (git_sint32 * base, git_sint32 id,
 
             gotStack = 1;
 
-            if (chunkSize & 3)
+            if (chunkSize & 3 || chunkSize > stackSize)
                 goto failed;
 
             gStackPointer = base;

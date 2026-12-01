@@ -700,7 +700,7 @@ finish_save_stub:
 
     do_restore:
         if (gIoMode == IO_GLK
-         && restoreFromFile (base, L1, protectPos, protectSize) == 0)
+         && restoreFromFile (base, L1, stackSize, protectPos, protectSize) == 0)
         {
             sp = gStackPointer;
             S1 = -1;
