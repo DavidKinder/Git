@@ -123,7 +123,7 @@ git_sint32 restoreFromFile (git_sint32 * base, git_sint32 id,
                     ++bytesRead;
                 }
                 
-                for (++mult ; mult > 0 ; --mult, ++i)
+                for (++mult ; mult > 0 && i < gEndMem ; --mult, ++i)
                     if (i >= protectEnd || i < protectPos)
                         gMem [i] = (i < gExtStart) ? gInitMem [i] ^ c : c;
             }
